@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-  title: 'Sponsor Ledger',
+  title: 'The Event Folks',
   description: 'A milestone-based sponsorship marketplace for organizers and sponsors.',
 };
 

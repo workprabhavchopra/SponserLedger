@@ -41,7 +41,7 @@ function withMessage(path: string, key: 'error' | 'notice', message: string): ne
 
 function fail(path: string, error: unknown): never {
   if (error instanceof LedgerError) withMessage(path, 'error', error.message);
-  console.error('Sponsor Ledger operation failed', error instanceof Error ? error.name : 'Unknown error');
+  console.error('The Event Folks operation failed', error instanceof Error ? error.name : 'Unknown error');
   withMessage(path, 'error', 'Something went wrong. Please try again.');
 }
 

@@ -16,7 +16,7 @@ export default async function Account({ searchParams }: {
     <section className="setup">
       <div className="page-heading"><div>
         <h1>Account settings</h1>
-        <p className="intro">Manage your profile and how your organization appears on Sponsor Ledger.</p>
+        <p className="intro">Manage your profile and how your organization appears on The Event Folks.</p>
       </div></div>
       <Feedback error={error} notice={notice} />
       <form className="card stack settings-form" action={saveAccountSettings}>

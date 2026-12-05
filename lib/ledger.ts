@@ -61,7 +61,9 @@ export async function dealDetails(id: string, profile: Profile) {
   if (!deal) return null;
   const [milestones, activity] = await Promise.all([
     query<Milestone>('select * from sponsor_ledger.milestones where deal_id = $1 order by position', [id]),
-    query<Activity>('select * from sponsor_ledger.activity where deal_id = $1 order by id desc', [id]),
+    query<Activity>(`select id, label, created_at,
+      case when label = 'Deal completed' and actor = 'Sponsor Ledger' then 'The Event Folks' else actor end as actor
+      from sponsor_ledger.activity where deal_id = $1 order by id desc`, [id]),
   ]);
   return { deal, milestones, activity };
 }
@@ -158,5 +160,5 @@ export async function recordPayment(run: Query, milestone: Milestone, actor: str
   const [closed] = await run<{ id: string }>(`update sponsor_ledger.deals set status = 'complete'
     where id = $1 and not exists (select 1 from sponsor_ledger.milestones where deal_id = $1 and status <> 'paid')
     returning id`, [milestone.deal_id]);
-  if (closed) await logActivity(run, milestone.deal_id, 'Deal completed', 'Sponsor Ledger');
+  if (closed) await logActivity(run, milestone.deal_id, 'Deal completed', 'The Event Folks');
 }

@@ -1,4 +1,4 @@
-# Sponsor Ledger
+# The Event Folks
 
 A milestone-based sponsorship marketplace for event organizers and sponsors. Organizers publish campaigns. Sponsors propose an INR budget and three deliverables at a 30/50/20 split. Organizers accept the deal and submit HTTPS evidence links. Sponsors can request changes, approve evidence, and pay approved milestones. Both sides can follow confirmed payments and deal activity.
 
@@ -25,7 +25,7 @@ Demo payments are simulated. Each browser receives an isolated demo workspace. T
    {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}
    ```
 
-4. In Stripe test mode, register `/api/stripe/webhook` on the app URL for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Set `STRIPE_WEBHOOK_SECRET` to the signing secret for that endpoint. For local integration testing, use `stripe listen --forward-to localhost:3000/api/stripe/webhook` and use the signing secret printed by the CLI.
+4. In Stripe test mode, register `/api/stripe/webhook` on the app URL for `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Set `STRIPE_WEBHOOK_SECRET` to the signing secret for that endpoint. For local integration testing, use `stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to localhost:3000/api/stripe/webhook` and use the signing secret printed by the CLI.
 5. To enable **Continue with Stripe**, use the Stripe sandbox's [Connect OAuth settings](https://docs.stripe.com/connect/oauth-standard-accounts). Enable OAuth for Standard accounts, set `STRIPE_CONNECT_CLIENT_ID` to the sandbox client ID, and register the app's exact `/account/stripe/callback` URL. The signup flow confirms the user's platform email first, then connects the Stripe account. The app stores only the connected account ID.
 6. Deploy with `npm run build` and `npm start` on a Node.js host. Create separate organizer and sponsor accounts and choose an organization type for each. To verify account linking, start one registration with **Continue with Stripe** and complete the sandbox authorization. Run a full deal and use Stripe's [sandbox test card](https://docs.stripe.com/testing) to confirm the payment appears in both workspaces.
 

@@ -52,7 +52,7 @@ export function Frame({ children, profile, active, dealId, simple }: {
   return <>
     <header className="topbar">
       <div className="container nav">
-        <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>Sponsor Ledger</Link>
+        <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>The Event Folks</Link>
         {!simple && <nav aria-label="Main navigation" className="header-links">
           <Link href="/marketplace" aria-current={active === 'marketplace' ? 'page' : undefined}>Marketplace</Link>
           {profile && <Link href="/workspace" aria-current={active && active !== 'marketplace' ? 'true' : undefined}>Workspace</Link>}
@@ -68,7 +68,7 @@ export function Frame({ children, profile, active, dealId, simple }: {
       <WorkspaceNav profile={workspaceProfile} active={active} />
       <main className="workspace-content">{children}</main>
     </div> : <main className="container content">{children}</main>}
-    <footer className="container footer"><span>Sponsor Ledger</span></footer>
+    <footer className="container footer"><span>The Event Folks</span></footer>
   </>;
 }
 

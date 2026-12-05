@@ -65,7 +65,7 @@ export async function verifyStripeConnection(profile: Profile, state: string, co
       where id = $1 and demo_scope is null and stripe_account_id is null`, [profile.id, accountId]);
   } catch (error) {
     if (typeof error === 'object' && error && 'code' in error && error.code === '23505')
-      throw new LedgerError('That Stripe account is linked to another Sponsor Ledger profile.');
+      throw new LedgerError('That Stripe account is already linked to a different profile.');
     throw error;
   }
 }

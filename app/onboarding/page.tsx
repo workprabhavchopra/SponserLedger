@@ -12,7 +12,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
     <section className="setup">
       <div className="page-heading">
         <div><span className="eyebrow">Workspace setup</span><h1>Tell us about your organization</h1>
-          <p className="intro">Choose what you represent and what you want to do on Sponsor Ledger.</p></div>
+          <p className="intro">Choose what you represent and what you want to do on The Event Folks.</p></div>
         <form action={signOut}><button className="button small secondary">Log out</button></form>
       </div>
       <Feedback error={error} />
@@ -26,7 +26,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
           </label>)}</div>
         </fieldset>
         <fieldset>
-          <legend>How will you use Sponsor Ledger?</legend>
+          <legend>How will you use The Event Folks?</legend>
           {locked ? <>
             <input type="hidden" name="role" value={profile.role} />
             <p className="preview-note">Your existing workspace has the {profile.role} role.</p>

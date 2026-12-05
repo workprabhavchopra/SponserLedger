@@ -1,4 +1,12 @@
 import './globals.css';
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-export const metadata = {title:'Sponsor Ledger',description:'Sponsorship with accountability'};
-export default function Layout({children}:{children:ReactNode}) {return <html lang="en"><body>{children}</body></html>}
+
+export const metadata: Metadata = {
+  title: 'Sponsor Ledger',
+  description: 'A milestone-based sponsorship marketplace for organizers and sponsors.',
+};
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return <html lang="en"><body>{children}</body></html>;
+}

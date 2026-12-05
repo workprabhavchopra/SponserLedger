@@ -3,3 +3,6 @@ node_modules/
 .env*
 !.env.example
 *.tsbuildinfo
+
+.sponsor-ledger-demo/
+next-env.d.ts

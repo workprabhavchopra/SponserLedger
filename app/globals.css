@@ -158,3 +158,39 @@ a.deal-row:hover { background: var(--accent-light); }
   .deal-row > strong { text-align: left; }
   .deal-row > span:last-child { text-align: right; }
 }
+.entry-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); max-width: 1000px; margin: 0 auto; border: 1px solid var(--line); border-radius: 21px; overflow: hidden; background: var(--paper); }
+.entry-panel { background: #252037; color: #faf6ff; padding: clamp(28px, 5vw, 55px); }
+.entry-panel .eyebrow { color: #e0caff; }
+.entry-panel h2 { font-size: clamp(1.65rem, 3.75vw, 3.1rem); line-height: 1.05; }
+.entry-panel p { margin-top: 14px; color: #ded5ec; }
+.entry-steps { display: grid; gap: 12px; margin-top: 32px; padding-left: 1.15rem; list-style: decimal; font-size: .9rem; color: #ded5ec; }
+.entry-steps [aria-current] { font-weight: 700; color: white; }
+.entry-form { padding: clamp(25px, 5vw, 53px); }
+.entry-form h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+.entry-options, .entry-fields { display: grid; gap: 12px; margin-top: 21px; }
+.entry-options .button { width: 100%; }
+.entry-fields small { color: var(--muted); font-weight: 450; }
+.entry-fields > .back-link { margin: 0; }
+.preview-note { margin-top: 14px; padding: 9px 12px; border-radius: 7px; background: var(--accent-light); color: var(--accent-dark); font-size: .85rem; }
+.setup { max-width: 860px; margin-inline: auto; }
+.setup h1 { font-size: clamp(2rem, 5vw, 3.55rem); }
+.setup-form { gap: 24px; }
+.setup-form > label { max-width: 560px; }
+.setup-form legend { padding-bottom: 8px; font-weight: 700; }
+.choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.choice-grid.roles, .account-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice { display: flex; align-items: flex-start; gap: 8px; border: 1px solid var(--line); padding: 12px; border-radius: 9px; cursor: pointer; }
+.choice:has(:checked) { background: var(--accent-light); border-color: var(--accent); }
+.choice input { width: auto; margin: 3px 0 0; accent-color: var(--accent); }
+.choice small { display: block; color: var(--muted); margin-top: 4px; font-size: .85rem; font-weight: 450; line-height: 1.45; }
+.account-grid { display: grid; align-items: start; gap: 15px; }
+.account-details { margin: 0; display: grid; gap: 8px; }
+.account-details div { display: grid; gap: 1px; }
+.account-details dt { font-size: .83rem; color: var(--muted); }
+.account-details dd { margin: 0; overflow-wrap: anywhere; }
+.account-footer { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 19px; }
+.account-grid .preview-note { margin-top: 0; }
+@media (max-width: 680px) {
+  .entry-layout, .account-grid, .choice-grid, .choice-grid.roles { grid-template-columns: 1fr; }
+  .entry-steps { display: none; }
+}

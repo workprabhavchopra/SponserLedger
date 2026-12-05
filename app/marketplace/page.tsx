@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { sendProposal } from '../actions';
 import { AmountInput, Feedback, Frame } from '../ui';
-import { currentProfile } from '../../lib/auth';
-import { demoMode } from '../../lib/config';
+import { requireProfile } from '../../lib/auth';
 import { marketplace } from '../../lib/ledger';
 import { formatInr } from '../../lib/milestones';
 
@@ -11,16 +10,14 @@ export default async function Marketplace({ searchParams }: {
 }) {
   const { q, error } = await searchParams;
   const term = typeof q === 'string' ? q.trim().slice(0, 120) : '';
-  const profile = await currentProfile();
-  const available = demoMode ? Boolean(profile) : Boolean(process.env.DATABASE_URL);
-  const campaigns = available ? await marketplace(profile, term) : [];
+  const profile = await requireProfile();
+  const campaigns = await marketplace(profile, term);
   return <Frame profile={profile} active="marketplace">
     <section className="page-heading">
       <div><span className="eyebrow">Marketplace</span><h1>Discover campaigns</h1><p className="intro">Find events to sponsor and propose deliverables in a single deal.</p></div>
-      {profile?.role === 'organizer' && <Link className="button" href="/workspace#publish">Publish a campaign</Link>}
+      {profile.role === 'organizer' && <Link className="button" href="/workspace#publish">Publish a campaign</Link>}
     </section>
     <Feedback error={error} />
-    {available ? <>
       <form className="search" action="/marketplace">
         <label className="sr-only" htmlFor="campaign-search">Search campaigns</label>
         <input id="campaign-search" name="q" defaultValue={term} maxLength={120} placeholder="Search by event, category, or city" />
@@ -33,7 +30,7 @@ export default async function Marketplace({ searchParams }: {
         <p className="muted">Organized by {campaign.organizer}</p>
         <p className="campaign-description">{campaign.description}</p>
         <div className="campaign-target"><span>Funding target</span><strong>{formatInr(campaign.target_paise)}</strong></div>
-        {profile?.role === 'sponsor' && <details className="proposal">
+        {profile.role === 'sponsor' && <details className="proposal">
           <summary className="button secondary">Propose sponsorship</summary>
           <form action={sendProposal} className="stack">
             <input type="hidden" name="campaignId" value={campaign.id} />
@@ -44,10 +41,6 @@ export default async function Marketplace({ searchParams }: {
             <button className="button">Send proposal</button>
           </form>
         </details>}
-        {!profile && <Link className="button secondary" href="/sign-in">Sign in to sponsor</Link>}
       </article>)}</div> : <div className="card empty"><h2>{term ? 'No matching campaigns' : 'No campaigns yet'}</h2><p>{term ? 'Try a different event, category, or city.' : 'Published campaigns will appear here.'}</p></div>}
-    </> : <div className="card empty"><h2>{demoMode ? 'Open a demo workspace' : 'Marketplace setup is pending'}</h2>
-      {demoMode && <Link className="button" href="/sign-in">Enter demo</Link>}
-    </div>}
   </Frame>;
 }

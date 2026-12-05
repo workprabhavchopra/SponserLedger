@@ -5,9 +5,10 @@ import type { Activity, Campaign, Deal, Milestone, Profile } from './models';
 
 export class LedgerError extends Error {}
 
-const campaignFields = `c.*, o.name as organizer`;
+const campaignFields = `c.*, coalesce(o.organization_name, o.name) as organizer`;
 const campaignsFrom = `from sponsor_ledger.campaigns c join sponsor_ledger.profiles o on o.id = c.organizer_id`;
-const dealSelect = `select d.*, c.title, c.organizer_id, s.name as sponsor, o.name as organizer,
+const dealSelect = `select d.*, c.title, c.organizer_id, coalesce(s.organization_name, s.name) as sponsor,
+  coalesce(o.organization_name, o.name) as organizer,
   (select coalesce(sum(amount_paise), 0)::integer from sponsor_ledger.milestones
     where deal_id = d.id and status = 'paid') as paid_paise
   from sponsor_ledger.deals d
@@ -15,11 +16,11 @@ const dealSelect = `select d.*, c.title, c.organizer_id, s.name as sponsor, o.na
   join sponsor_ledger.profiles s on s.id = d.sponsor_id
   join sponsor_ledger.profiles o on o.id = c.organizer_id`;
 
-export function marketplace(profile: Profile | null, term: string) {
+export function marketplace(profile: Profile, term: string) {
   return query<Campaign>(`select ${campaignFields} ${campaignsFrom}
     where o.demo_scope is not distinct from $1::uuid
       and ($2 = '' or position(lower($2) in lower(c.title || ' ' || c.category || ' ' || c.location || ' ' || c.description)) > 0)
-    order by c.created_at desc, c.title limit 60`, [profile?.demo_scope ?? null, term]);
+    order by c.created_at desc, c.title limit 60`, [profile.demo_scope, term]);
 }
 
 export function workspace(profile: Profile) {

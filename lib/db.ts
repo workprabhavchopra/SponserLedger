@@ -10,6 +10,11 @@ type Database = { query: Query; transaction: <T>(work: (run: Query) => Promise<T
 
 const state = globalThis as typeof globalThis & { sponsorLedgerDatabase?: Promise<Database> };
 
+async function applyDemoMigration(db: PGlite, name: string) {
+  const sql = await readFile(join(process.cwd(), 'supabase/migrations', name), 'utf8');
+  await db.transaction(async tx => { await tx.exec(sql); });
+}
+
 async function open(): Promise<Database> {
   if (demoMode) {
     const { PGlite } = await import('@electric-sql/pglite');
@@ -18,8 +23,13 @@ async function open(): Promise<Database> {
     try {
       const schema = await db.query<{ schema: string | null }>("select to_regnamespace('sponsor_ledger') as schema");
       if (!schema.rows[0]?.schema) {
-        const sql = await readFile(join(process.cwd(), 'supabase/migrations/20261205_sponsor_ledger.sql'), 'utf8');
-        await db.transaction(async tx => { await tx.exec(sql); });
+        await applyDemoMigration(db, '20261205_sponsor_ledger.sql');
+      }
+      const onboarding = await db.query<{ relation: string | null }>(
+        "select to_regclass('sponsor_ledger.stripe_connection_requests') as relation",
+      );
+      if (!onboarding.rows[0]?.relation) {
+        await applyDemoMigration(db, '20261206_account_onboarding.sql');
       }
     } catch (error) {
       await db.close();

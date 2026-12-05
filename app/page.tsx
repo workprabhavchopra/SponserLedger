@@ -1,17 +1,20 @@
 import Link from 'next/link';
-import { demoMode } from '../lib/config';
+import { currentProfile } from '../lib/auth';
 import { Badge, Frame } from './ui';
 
-export default function Home() {
-  return <Frame>
+export default async function Home() {
+  const profile = await currentProfile();
+  return <Frame profile={profile?.organization_type ? profile : undefined}>
     <section className="hero">
       <div>
         <span className="eyebrow">Sponsorship marketplace</span>
         <h1>Sponsor work<br />you can verify.</h1>
         <p>Find sponsorship partners, agree on deliverables, and pay when the work is approved. Every milestone has a record both sides can see.</p>
         <div className="actions">
-          <Link className="button" href="/marketplace">Explore campaigns <span aria-hidden="true">↗</span></Link>
-          <Link className="button secondary" href="/sign-in">{demoMode ? 'Try both roles' : 'Create an account'}</Link>
+          <Link className="button" href={profile ? profile.organization_type ? '/workspace' : '/onboarding' : '/sign-in?mode=signup'}>
+            {profile ? profile.organization_type ? 'Open workspace' : 'Continue setup' : 'Create an account'}
+          </Link>
+          {profile?.organization_type && <Link className="button secondary" href="/marketplace">Explore campaigns</Link>}
         </div>
       </div>
       <aside className="hero-card" aria-label="Sample sponsorship">

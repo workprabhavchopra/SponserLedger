@@ -1,12 +1,14 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { demoCookie, requireProfile, supabase, useDemoRole, uuidPattern } from '../lib/auth';
+import { beginDemoSignup, clearDemoSession, completeRegistration, currentProfile, requireAccount, requireProfile,
+  supabase, useDemoRole, uuidPattern } from '../lib/auth';
 import { demoMode } from '../lib/config';
 import { createCampaign, decideDeal, LedgerError, proposeDeal, updateMilestone } from '../lib/ledger';
 import { MAX_PAISE, MIN_PAISE } from '../lib/milestones';
 import { startCheckout } from '../lib/payments';
+import { organizationTypes } from '../lib/registration';
+import { beginStripeConnection } from '../lib/stripe-connect';
 
 function field(form: FormData, key: string) {
   const value = form.get(key);
@@ -47,28 +49,41 @@ function fail(path: string, error: unknown): never {
 export async function demoSignIn(form: FormData) {
   const role = field(form, 'role');
   if (!demoMode || (role !== 'organizer' && role !== 'sponsor')) redirect('/sign-in');
-  await useDemoRole(role);
+  await useDemoRole(await requireProfile(), role);
   const dealId = field(form, 'dealId');
   redirect(uuidPattern.test(dealId) ? '/deals/' + dealId : '/workspace');
 }
 
 export async function authenticate(form: FormData) {
   const signup = field(form, 'intent') === 'signup';
-  const path = signup ? '/sign-in?mode=signup' : '/sign-in';
+  const method = field(form, 'method') === 'stripe' ? 'stripe' : 'email';
+  const path = signup ? `/sign-in?mode=signup&method=${method}` : '/sign-in';
   const errorRedirect = (message: string): never =>
     redirect(`${path}${signup ? '&' : '?'}error=${encodeURIComponent(message)}`);
-  const client = demoMode ? null : await supabase();
-  if (!client) return errorRedirect('Account sign-in is unavailable.');
   const email = field(form, 'email').toLowerCase();
   const password = form.get('password');
+  const name = field(form, 'name');
+  if (demoMode) {
+    if (!signup) {
+      const existing = await currentProfile();
+      if (existing) redirect(existing.organization_type ? '/workspace' : '/onboarding');
+      return errorRedirect('Start a demo account to explore this preview.');
+    }
+    if (!name || name.length > 80 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return errorRedirect('Enter your name and a valid email address.');
+    const profile = await beginDemoSignup(name, email, method);
+    redirect(profile.organization_type ? '/workspace' : '/onboarding');
+  }
+
+  const client = await supabase();
+  if (!client) return errorRedirect('Account sign-in is unavailable.');
   if (!email || email.length > 254 || typeof password !== 'string' || password.length < 8 || password.length > 128)
     return errorRedirect('Enter an email address and a password of 8 to 128 characters.');
   if (signup) {
-    const name = field(form, 'name');
-    const role = field(form, 'role');
-    if (!name || name.length > 80 || (role !== 'sponsor' && role !== 'organizer'))
-      return errorRedirect('Enter your name and select an account type.');
-    const { data, error } = await client.auth.signUp({ email, password, options: { data: { name, role } } });
+    if (!name || name.length > 80) return errorRedirect('Enter a name between 1 and 80 characters.');
+    const { data, error } = await client.auth.signUp({
+      email, password, options: { data: { name, registration_method: method } },
+    });
     if (error) return errorRedirect('Account creation failed. Check the details and try again.');
     if (!data.session) withMessage('/sign-in', 'notice', 'Check your email to confirm your account.');
   } else {
@@ -80,12 +95,38 @@ export async function authenticate(form: FormData) {
 
 export async function signOut() {
   if (demoMode) {
-    (await cookies()).delete(demoCookie);
+    await clearDemoSession();
   } else {
     const client = await supabase();
     if (client) await client.auth.signOut({ scope: 'local' });
   }
-  redirect('/');
+  redirect('/sign-in?mode=signup');
+}
+
+export async function submitOnboarding(form: FormData) {
+  const profile = await requireAccount();
+  let destination = '/workspace';
+  try {
+    const name = required(form, 'organizationName', 'Organization name', 100);
+    const type = organizationTypes.find(item => item.value === field(form, 'organizationType'))?.value;
+    const role = field(form, 'role');
+    if (!type || (role !== 'organizer' && role !== 'sponsor'))
+      throw new LedgerError('Choose an organization type and a platform role.');
+    const result = await completeRegistration(profile, name, type, role);
+    if (result.registration_method === 'stripe' && !result.stripe_account_id && !result.demo_stripe_connected)
+      destination = '/account?setup=stripe';
+  } catch (error) { fail('/onboarding', error); }
+  redirect(destination);
+}
+
+export async function linkStripe() {
+  const profile = await requireProfile();
+  let destination: string | null;
+  try {
+    destination = await beginStripeConnection(profile);
+  } catch (error) { fail('/account', error); }
+  if (destination) redirect(destination);
+  withMessage('/account', 'notice', 'A sample Stripe sandbox account is connected in this demo.');
 }
 
 export async function publishCampaign(form: FormData) {

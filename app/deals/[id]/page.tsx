@@ -86,9 +86,11 @@ export default async function DealPage({ params, searchParams }: {
             </details>
           </div>}
           {deal.status === 'active' && !isOrganizer && milestone.status === 'approved' && (
-            paymentEnabled ? <form action={actOnDeal} className="payment-action">
+            demoMode ? <div className="payment-action">
+              <Link className="button" href={`/deals/${deal.id}/checkout/${milestone.id}`}>Review test payment</Link>
+            </div> : paymentEnabled ? <form action={actOnDeal} className="payment-action">
               <DealFields dealId={deal.id} milestoneId={milestone.id} />
-              <button className="button" name="action" value="pay">{demoMode ? 'Simulate payment' : 'Pay with Stripe test Checkout'}</button>
+              <button className="button" name="action" value="pay">Pay with Stripe test Checkout</button>
             </form> : <p className="muted">Stripe test Checkout is awaiting configuration.</p>
           )}
         </article>)}

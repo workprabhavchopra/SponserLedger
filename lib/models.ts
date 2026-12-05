@@ -1,5 +1,11 @@
+import type { OrganizationType, RegistrationMethod } from './registration';
+
 export type Role = 'organizer' | 'sponsor';
-export type Profile = { id: string; name: string; email: string; role: Role; demo_scope: string | null };
+export type Profile = {
+  id: string; name: string; email: string; role: Role; demo_scope: string | null;
+  organization_type: OrganizationType | null; organization_name: string | null;
+  registration_method: RegistrationMethod; stripe_account_id: string | null; demo_stripe_connected: boolean;
+};
 export type Campaign = {
   id: string; title: string; category: string; location: string; description: string;
   target_paise: number; organizer_id: string; organizer: string;

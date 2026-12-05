@@ -16,19 +16,22 @@ const dealSelect = `select d.*, c.title, c.organizer_id, coalesce(s.organization
   join sponsor_ledger.profiles s on s.id = d.sponsor_id
   join sponsor_ledger.profiles o on o.id = c.organizer_id`;
 
-export function marketplace(profile: Profile, term: string) {
+export function marketplace(profile: Profile, term: string, campaignId: string | null = null) {
   return query<Campaign>(`select ${campaignFields} ${campaignsFrom}
     where o.demo_scope is not distinct from $1::uuid
       and ($2 = '' or position(lower($2) in lower(c.title || ' ' || c.category || ' ' || c.location || ' ' || c.description)) > 0)
-    order by c.created_at desc, c.title limit 60`, [profile.demo_scope, term]);
+      and ($3::uuid is null or c.id = $3)
+    order by c.created_at desc, c.title limit 60`, [profile.demo_scope, term, campaignId]);
 }
 
-export function workspace(profile: Profile) {
-  return Promise.all([
-    query<Deal>(`${dealSelect} where d.sponsor_id = $1 or c.organizer_id = $1 order by d.created_at desc`, [profile.id]),
-    query<Campaign>(`select ${campaignFields} ${campaignsFrom} where c.organizer_id = $1
-      order by c.created_at desc, c.title`, [profile.id]),
-  ]);
+export function workspaceDeals(profile: Profile) {
+  return query<Deal>(`${dealSelect} where d.sponsor_id = $1 or c.organizer_id = $1
+    order by d.created_at desc, d.id`, [profile.id]);
+}
+
+export function organizerCampaigns(profile: Profile) {
+  return query<Campaign>(`select ${campaignFields} ${campaignsFrom} where c.organizer_id = $1
+    order by c.created_at desc, c.title`, [profile.id]);
 }
 
 async function getDeal(run: Query, id: string, profile: Profile, lock = false) {
@@ -52,11 +55,17 @@ export async function logActivity(run: Query, dealId: string, label: string, act
 }
 
 export async function createCampaign(
-  profile: Profile, title: string, category: string, location: string, description: string, target: number,
+  profile: Profile, campaignId: string, title: string, category: string, location: string, description: string, target: number,
 ) {
   if (profile.role !== 'organizer') throw new LedgerError('Only organizers can publish campaigns.');
-  await query(`insert into sponsor_ledger.campaigns (organizer_id, title, category, location, description, target_paise)
-    values ($1, $2, $3, $4, $5, $6)`, [profile.id, title, category, location, description, target]);
+  const [inserted] = await query<{ id: string }>(`insert into sponsor_ledger.campaigns
+    (id, organizer_id, title, category, location, description, target_paise)
+    values ($1, $2, $3, $4, $5, $6, $7) on conflict (id) do nothing returning id`,
+    [campaignId, profile.id, title, category, location, description, target]);
+  if (inserted) return;
+  const [owned] = await query<{ id: string }>('select id from sponsor_ledger.campaigns where id = $1 and organizer_id = $2',
+    [campaignId, profile.id]);
+  if (!owned) throw new LedgerError('This campaign could not be published. Open a new form and try again.');
 }
 
 export async function proposeDeal(profile: Profile, campaignId: string, amount: number, titles: string[]) {

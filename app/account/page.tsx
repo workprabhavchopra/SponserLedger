@@ -44,8 +44,7 @@ export default async function Account({ searchParams }: {
           {initial && <Link className="button secondary" href="/workspace">{connected ? 'Open workspace' : 'Skip for now'}</Link>}
         </section>
       </div>
-      {!initial && <div className="account-footer"><Link className="back-link" href="/workspace">Back to workspace</Link>
-        <form action={signOut}><button className="button small secondary">{demoMode ? 'Start a new demo' : 'Sign out'}</button></form></div>}
+      {initial && <div className="account-footer"><form action={signOut}><button className="button small logout">Log out</button></form></div>}
     </section>
   </Frame>;
 }

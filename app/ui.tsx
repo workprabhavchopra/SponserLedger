@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { demoMode } from '../lib/config';
 import type { DealStatus, MilestoneStatus, Profile } from '../lib/models';
-import { demoSignIn } from './actions';
+import { demoSignIn, signOut } from './actions';
 
 const labels: Record<DealStatus | MilestoneStatus, string> = {
   proposed: 'Awaiting acceptance',
@@ -20,29 +20,56 @@ export function Badge({ status }: { status: keyof typeof labels }) {
   return <span className={`badge badge-${status}`}>{labels[status]}</span>;
 }
 
+type WorkspaceSection = 'workspace' | 'campaigns' | 'sponsorships' | 'marketplace' | 'account';
+
+function WorkspaceNav({ profile, active, dealId }: {
+  profile: Profile; active?: WorkspaceSection; dealId?: string;
+}) {
+  const links: { section: WorkspaceSection; href: string; label: string }[] = [
+    { section: 'workspace', href: '/workspace', label: 'Overview' },
+    ...(profile.role === 'organizer' ? [{ section: 'campaigns' as const, href: '/campaigns', label: 'My campaigns' }] : []),
+    { section: 'sponsorships', href: '/sponsorships', label: 'Sponsorships' },
+    { section: 'marketplace', href: '/marketplace', label: 'Marketplace' },
+    { section: 'account', href: '/account', label: 'Account' },
+  ];
+  return <aside className="workspace-sidebar">
+    <div className="workspace-identity">
+      <strong>{profile.organization_name || profile.name}</strong>
+      <span>{profile.role === 'organizer' ? 'Organizer' : 'Sponsor'}</span>
+    </div>
+    <nav aria-label="Workspace navigation" className="workspace-nav">
+      {links.map(item => <Link key={item.section} href={item.href}
+        aria-current={active === item.section ? 'page' : undefined}>{item.label}</Link>)}
+    </nav>
+    <div className="workspace-controls">
+      {demoMode && <form action={demoSignIn}>
+        <input type="hidden" name="role" value={profile.role === 'organizer' ? 'sponsor' : 'organizer'} />
+        {dealId && <input type="hidden" name="dealId" value={dealId} />}
+        <button className="button small secondary">Switch to {profile.role === 'organizer' ? 'sponsor' : 'organizer'}</button>
+      </form>}
+      <form action={signOut}><button className="button small logout">Log out</button></form>
+    </div>
+  </aside>;
+}
+
 export function Frame({ children, profile, active, dealId, simple }: {
-  children: ReactNode; profile?: Profile | null; active?: 'marketplace' | 'workspace' | 'account';
+  children: ReactNode; profile?: Profile | null; active?: WorkspaceSection;
   dealId?: string; simple?: boolean;
 }) {
+  const workspaceProfile = !simple && active ? profile : undefined;
   return <>
     <header className="topbar">
       <div className="container nav">
-        <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>Sponsor Ledger</Link>
-        {!simple && profile && <nav aria-label="Main navigation">
-          <Link href="/marketplace" aria-current={active === 'marketplace' ? 'page' : undefined}>Marketplace</Link>
-          <Link href="/workspace" aria-current={active === 'workspace' ? 'page' : undefined}>Workspace</Link>
-          <Link href="/account" aria-current={active === 'account' ? 'page' : undefined}>Account</Link>
-        </nav>}
-        {!simple && (profile ? demoMode && <div className="account"><form action={demoSignIn}>
-          <input type="hidden" name="role" value={profile.role === 'organizer' ? 'sponsor' : 'organizer'} />
-          {dealId && <input type="hidden" name="dealId" value={dealId} />}
-          <button className="button small secondary">Switch to {profile.role === 'organizer' ? 'sponsor' : 'organizer'}</button>
-        </form></div> : <Link className="button small secondary" href="/sign-in">Sign in</Link>)}
+        <Link className="brand" href={workspaceProfile ? '/workspace' : '/'}><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>Sponsor Ledger</Link>
+        {workspaceProfile && demoMode && <span className="demo-bar">Demo workspace</span>}
+        {!simple && !profile && <Link className="button small secondary" href="/sign-in">Sign in</Link>}
       </div>
     </header>
-    {demoMode && profile && <div className="demo-bar">Demo workspace <span aria-hidden="true">·</span> Viewing as {profile.role}</div>}
-    <main className="container content">{children}</main>
-    <footer className="container footer"><span>Sponsor Ledger</span>{profile && !simple && <Link href="/marketplace">Marketplace</Link>}</footer>
+    {workspaceProfile ? <div className="container workspace-shell">
+      <WorkspaceNav profile={workspaceProfile} active={active} dealId={dealId} />
+      <main className="workspace-content">{children}</main>
+    </div> : <main className="container content">{children}</main>}
+    <footer className="container footer"><span>Sponsor Ledger</span></footer>
   </>;
 }
 

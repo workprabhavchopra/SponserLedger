@@ -13,7 +13,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
       <div className="page-heading">
         <div><span className="eyebrow">Workspace setup</span><h1>Tell us about your organization</h1>
           <p className="intro">Choose what you represent and what you want to do on Sponsor Ledger.</p></div>
-        <form action={signOut}><button className="button small secondary">Sign out</button></form>
+        <form action={signOut}><button className="button small secondary">Log out</button></form>
       </div>
       <Feedback error={error} />
       <form action={submitOnboarding} className="card stack setup-form">

@@ -31,8 +31,8 @@ export default async function DealPage({ params, searchParams }: {
   const checkoutNotice = checkout === 'returned'
     ? 'If you paid, the ledger will update after Stripe confirms the payment. Refresh this page to check.'
     : checkout === 'cancelled' ? 'Checkout was closed. You can reopen it from the milestone.' : undefined;
-  return <Frame profile={profile} active="workspace" dealId={deal.id}>
-    <Link className="back-link" href="/workspace">← Workspace</Link>
+  return <Frame profile={profile} active="sponsorships" dealId={deal.id}>
+    <Link className="back-link" href="/sponsorships">← Sponsorships</Link>
     <section className="page-heading">
       <div><span className="eyebrow">Sponsorship deal</span><h1>{deal.title}</h1>
         <p className="intro">{deal.sponsor} <span aria-hidden="true">·</span> {deal.organizer}</p></div>

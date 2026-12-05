@@ -5,7 +5,7 @@ import { beginDemoSignup, clearDemoSession, completeRegistration, currentProfile
   supabase, useDemoRole, uuidPattern } from '../lib/auth';
 import { demoMode } from '../lib/config';
 import { createCampaign, decideDeal, LedgerError, proposeDeal, updateMilestone } from '../lib/ledger';
-import { MAX_PAISE, MIN_PAISE } from '../lib/milestones';
+import { MAX_PAISE, MIN_PAISE, parseInrToPaise } from '../lib/milestones';
 import { startCheckout } from '../lib/payments';
 import { organizationTypes } from '../lib/registration';
 import { beginStripeConnection } from '../lib/stripe-connect';
@@ -28,10 +28,8 @@ function id(form: FormData, key: string) {
 }
 
 function amount(form: FormData) {
-  const value = field(form, 'amount');
-  if (!/^\d{1,6}(\.\d{1,2})?$/.test(value)) throw new LedgerError('Enter an INR amount with up to two decimal places.');
-  const [rupees, fraction = ''] = value.split('.');
-  const paise = Number(rupees) * 100 + Number(fraction.padEnd(2, '0'));
+  const paise = parseInrToPaise(field(form, 'amount'));
+  if (paise === null) throw new LedgerError('Enter an INR amount with up to two decimal places.');
   if (paise < MIN_PAISE || paise > MAX_PAISE) throw new LedgerError('Enter an amount from ₹1,000 to ₹9,99,999.');
   return paise;
 }
@@ -98,9 +96,12 @@ export async function signOut() {
     await clearDemoSession();
   } else {
     const client = await supabase();
-    if (client) await client.auth.signOut({ scope: 'local' });
+    if (client) {
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) withMessage('/account', 'error', 'Could not log out. Please try again.');
+    }
   }
-  redirect('/sign-in?mode=signup');
+  redirect(demoMode ? '/sign-in?mode=signup&notice=You+logged+out.' : '/sign-in?notice=You+logged+out.');
 }
 
 export async function submitOnboarding(form: FormData) {
@@ -129,14 +130,20 @@ export async function linkStripe() {
   withMessage('/account', 'notice', 'A sample Stripe sandbox account is connected in this demo.');
 }
 
-export async function publishCampaign(form: FormData) {
+export async function publishCampaign(_: { error: string }, form: FormData): Promise<{ error: string }> {
   const profile = await requireProfile();
+  let campaignId: string;
   try {
-    await createCampaign(profile, required(form, 'title', 'Title', 100),
-      required(form, 'category', 'Category', 50), required(form, 'location', 'Location', 70),
-      required(form, 'description', 'Description', 1500), amount(form));
-  } catch (error) { fail('/workspace', error); }
-  withMessage('/workspace', 'notice', 'Campaign published to the marketplace.');
+    campaignId = id(form, 'campaignId');
+    await createCampaign(profile, campaignId, required(form, 'title', 'Campaign name', 100),
+      required(form, 'category', 'Category', 50), required(form, 'location', 'City or region', 70),
+      required(form, 'description', 'Campaign description', 1500), amount(form));
+  } catch (error) {
+    if (error instanceof LedgerError) return { error: error.message };
+    console.error('Campaign publish failed', error instanceof Error ? error.name : 'Unknown error');
+    return { error: 'Your campaign could not be published. Check your details and try again.' };
+  }
+  redirect('/campaigns?published=' + campaignId);
 }
 
 export async function sendProposal(form: FormData) {

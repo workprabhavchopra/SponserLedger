@@ -70,7 +70,7 @@ export async function currentProfile(): Promise<Profile | null> {
 
 export async function requireAccount() {
   const profile = await currentProfile();
-  if (!profile) redirect('/sign-in');
+  if (!profile) redirect('/demo');
   return profile;
 }
 

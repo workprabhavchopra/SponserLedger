@@ -11,9 +11,7 @@ export default async function Home() {
         <h1>Fund progress.<br /><em>Pay for results.</em></h1>
         <p>Find developer communities, agree on what success looks like, and pay as each milestone is approved.</p>
         <div className="actions">
-          <Link className="button" href={profile ? profile.organization_type ? '/workspace' : '/onboarding' : '/sign-in?mode=signup'}>
-            {profile ? profile.organization_type ? 'Open workspace' : 'Continue setup' : 'Create an account'}
-          </Link>
+          <Link className="button" href="/demo">Open judge demo</Link>
           <Link className="button secondary" href="/marketplace">Explore Marketplace</Link>
         </div>
       </div>

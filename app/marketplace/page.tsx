@@ -15,14 +15,13 @@ export default async function Marketplace({ searchParams }: {
   if (campaign !== undefined && (typeof campaign !== 'string' || !uuidPattern.test(campaign))) notFound();
   const selected = campaign ?? null;
   if (!profile) {
-    if (selected) redirect('/sign-in');
+    if (selected) redirect('/demo');
     return <Frame active="marketplace">
       <section className="market-intro">
         <span className="eyebrow">Marketplace</span>
         <h1>Find a community worth backing.</h1>
         <p className="intro">Discover workshops, hackathons, and other events. Propose what you want to sponsor and agree on how the organizer will show results.</p>
-        <div className="actions"><Link className="button" href="/sign-in?mode=signup">Create an account</Link>
-          <Link className="button secondary" href="/sign-in">Sign in to browse</Link></div>
+        <div className="actions"><Link className="button" href="/demo">Browse the judge demo</Link></div>
       </section>
       <section className="listing-detail">
         <h2 className="public-example-title">Example listing</h2>

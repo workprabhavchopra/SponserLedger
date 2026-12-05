@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { demoMode } from '../lib/config';
+import { demoMode, supabaseKey, supabaseUrl } from '../lib/config';
 import type { DealStatus, MilestoneStatus, Profile } from '../lib/models';
 import { AccountMenu } from './account-menu';
 
@@ -43,9 +43,9 @@ function WorkspaceNav({ profile, active }: { profile: Profile; active?: Workspac
   </aside>;
 }
 
-export function Frame({ children, profile, active, dealId, simple }: {
+export function Frame({ children, profile, active, dealId, simple, demo }: {
   children: ReactNode; profile?: Profile | null; active?: WorkspaceSection;
-  dealId?: string; simple?: boolean;
+  dealId?: string; simple?: boolean; demo?: boolean;
 }) {
   const workspaceProfile = !simple && active && active !== 'marketplace' ? profile : undefined;
   const alternateRole = demoMode && profile ? profile.role === 'organizer' ? 'sponsor' : 'organizer' : undefined;
@@ -54,13 +54,14 @@ export function Frame({ children, profile, active, dealId, simple }: {
       <div className="container nav">
         <Link className="brand" href="/"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>The Event Folks</Link>
         {!simple && <nav aria-label="Main navigation" className="header-links">
-          <Link href="/marketplace" aria-current={active === 'marketplace' ? 'page' : undefined}>Marketplace</Link>
+          <Link href={demo ? "/demo" : "/marketplace"} aria-current={active === 'marketplace' ? 'page' : undefined}>Marketplace</Link>
           {profile && <Link href="/workspace" aria-current={active && active !== 'marketplace' ? 'true' : undefined}>Workspace</Link>}
+          {!demo && <Link href="/demo">Judge demo</Link>}
         </nav>}
         {!simple && <div className="header-account">
           {demoMode && profile && <span className="demo-bar">Demo</span>}
           {profile ? <AccountMenu name={profile.name} alternateRole={alternateRole} dealId={dealId} /> :
-            <Link className="button small secondary" href="/sign-in">Sign in</Link>}
+            supabaseKey && supabaseUrl && !demoMode && <Link className="button small secondary" href="/sign-in">Sign in</Link>}
         </div>}
       </div>
     </header>

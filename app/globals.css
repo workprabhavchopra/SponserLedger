@@ -320,3 +320,20 @@ a.deal-row:hover { background: var(--accent-light); }
   .workspace-sidebar .sidebar-label { margin: 7px 0 1px; padding-top: 7px; }
   .hero { gap: 24px; }
 }
+
+.judge-intro { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.judge-shell { min-height: 0; }
+.judge-shell .workspace-sidebar { margin-top: 0; }
+.judge-shell .workspace-content { padding-block: 0 24px; }
+.judge-grid { margin-top: 18px; }
+.judge-deal-heading { margin-top: 12px; }
+.judge-decision { margin-bottom: 16px; }
+.judge-demo .workspace-nav button { padding: 9px 10px; border-radius: 7px; font-size: .9rem; font-weight: 650; color: var(--muted); text-align: left; cursor: pointer; }
+.judge-demo .workspace-nav button:hover, .judge-demo .workspace-nav button[aria-current="page"] { color: var(--accent-dark); background: var(--accent-light); }
+.judge-deal-row { width: 100%; grid-template-columns: minmax(0, 1fr) auto auto; text-align: left; cursor: pointer; }
+.judge-deal-row:hover { background: var(--accent-light); }
+.judge-demo button.text-link { cursor: pointer; }
+@media (max-width: 520px) {
+  .judge-deal-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .judge-deal-row > strong:last-child { grid-column: 1 / -1; }
+}

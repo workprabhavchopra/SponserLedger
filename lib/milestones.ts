@@ -1,0 +1,1 @@
+export function splitMilestones(paise:number):number[]{if(!Number.isSafeInteger(paise)||paise<100)throw new Error('Invalid amount');const a=Math.floor(paise*0.3),b=Math.floor(paise*0.5);return [a,b,paise-a-b];}

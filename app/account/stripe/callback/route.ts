@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   if (!profile) return NextResponse.redirect(new URL('/sign-in', url));
   if (!profile.organization_type) return NextResponse.redirect(new URL('/onboarding', url));
 
-  const destination = new URL('/account', process.env.NEXT_PUBLIC_APP_URL ?? url.origin);
+  const destination = new URL('/payments/stripe', process.env.NEXT_PUBLIC_APP_URL ?? url.origin);
   try {
     await verifyStripeConnection(profile, url.searchParams.get('state') ?? '', url.searchParams.get('code'));
     destination.searchParams.set('notice', 'Stripe sandbox account connected.');

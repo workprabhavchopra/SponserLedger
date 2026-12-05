@@ -50,7 +50,7 @@ export default async function DealPage({ params, searchParams }: {
     <div className="detail-grid">
       <section className="milestone-list">
         <h2>Milestones</h2>
-        {milestones.map(milestone => <article className="card milestone" key={milestone.id}>
+        {milestones.map(milestone => <article className="card milestone" id={`milestone-${milestone.id}`} key={milestone.id}>
           <div className="milestone-head">
             <div className="milestone-name"><span className="milestone-index" aria-hidden="true">{milestone.position}</span><h3>{milestone.title}</h3></div>
             <Badge status={milestone.status} />

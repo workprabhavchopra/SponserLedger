@@ -1,9 +1,8 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { requireProfile } from '../../lib/auth';
-import { demoMode } from '../../lib/config';
 import { organizationTypes, workspaceRoles } from '../../lib/registration';
-import { connectReady } from '../../lib/stripe-connect';
-import { linkStripe, signOut } from '../actions';
+import { saveAccountSettings } from '../actions';
 import { Feedback, Frame } from '../ui';
 
 export default async function Account({ searchParams }: {
@@ -11,40 +10,37 @@ export default async function Account({ searchParams }: {
 }) {
   const profile = await requireProfile();
   const { setup, error, notice } = await searchParams;
-  const initial = setup === 'stripe';
-  const connected = demoMode ? profile.demo_stripe_connected : Boolean(profile.stripe_account_id);
-  const canLink = demoMode || connectReady();
-  return <Frame profile={initial ? undefined : profile} simple={initial} active="account">
+  if (setup === 'stripe') redirect('/payments/stripe?setup=1');
+
+  return <Frame profile={profile} active="account">
     <section className="setup">
       <div className="page-heading"><div>
-        <span className="eyebrow">{initial ? 'Payment setup' : 'Account'}</span>
-        <h1>{initial ? 'Connect your Stripe sandbox' : 'Your account'}</h1>
-        <p className="intro">{initial
-          ? 'Link an existing Stripe sandbox account now, or continue and connect it later.'
-          : 'Review your organization profile and sandbox payment setup.'}</p>
+        <h1>Account settings</h1>
+        <p className="intro">Manage your profile and how your organization appears on Sponsor Ledger.</p>
       </div></div>
       <Feedback error={error} notice={notice} />
-      <div className="account-grid">
-        {(!initial || connected) && <section className="card stack">
-          <h2>Organization profile</h2>
-          <dl className="account-details">
-            <div><dt>Organization</dt><dd>{profile.organization_name}</dd></div>
-            <div><dt>Organization type</dt><dd>{organizationTypes.find(type => type.value === profile.organization_type)?.label}</dd></div>
-            <div><dt>Workspace role</dt><dd>{workspaceRoles.find(role => role.value === profile.role)?.label}</dd></div>
-            <div><dt>Account email</dt><dd>{profile.email}</dd></div>
-          </dl>
-        </section>}
-        <section className="card stack">
-          <h2>Stripe Connect</h2>
-          <p className="muted">{connected
-            ? demoMode ? 'Sample Stripe sandbox account connected in this preview.' : 'Your Stripe sandbox account is connected.'
-            : 'Connect a Stripe sandbox account. Sponsorship checkout uses test payments.'}</p>
-          {!connected && canLink && <form action={linkStripe}><button className="button">{demoMode ? 'Connect sample Stripe account' : 'Connect Stripe sandbox account'}</button></form>}
-          {!canLink && !connected && <p className="preview-note">Stripe Connect is awaiting sandbox configuration.</p>}
-          {initial && <Link className="button secondary" href="/workspace">{connected ? 'Open workspace' : 'Skip for now'}</Link>}
-        </section>
-      </div>
-      {initial && <div className="account-footer"><form action={signOut}><button className="button small logout">Log out</button></form></div>}
+      <form className="card stack settings-form" action={saveAccountSettings}>
+        <fieldset className="stack">
+          <legend>Personal profile</legend>
+          <label>Full name<input required name="name" maxLength={80} defaultValue={profile.name} autoComplete="name" /></label>
+          <label>Sign-in email<input type="email" value={profile.email} readOnly /></label>
+        </fieldset>
+        <fieldset className="stack">
+          <legend>Organization</legend>
+          <label>Organization name<input required name="organizationName" maxLength={100}
+            defaultValue={profile.organization_name ?? ''} autoComplete="organization" /></label>
+          <label>Organization type<select name="organizationType" required defaultValue={profile.organization_type ?? ''}>
+            {organizationTypes.map(type => <option key={type.value} value={type.value}>{type.label}</option>)}
+          </select></label>
+          <dl className="account-details"><div><dt>Workspace role</dt>
+            <dd>{workspaceRoles.find(role => role.value === profile.role)?.label}</dd></div></dl>
+        </fieldset>
+        <button className="button">Save changes</button>
+      </form>
+      <section className="card integration-shortcut">
+        <div><h2>Payment settings</h2><p className="muted">Review your Stripe sandbox connection and checkout configuration.</p></div>
+        <Link className="button secondary" href="/payments/stripe">Stripe settings</Link>
+      </section>
     </section>
   </Frame>;
 }

@@ -27,7 +27,7 @@ export default async function Workspace({ searchParams }: {
       {organizer && <Link className="card metric-link" href="/campaigns"><span>Published campaigns</span><strong>{campaigns.length}</strong></Link>}
       <Link className="card metric-link" href="/sponsorships"><span>Open sponsorships</span><strong>{ongoing.length}</strong></Link>
       <div className="card"><span>Accepted commitments</span><strong>{formatInr(committed.reduce((sum, deal) => sum + deal.amount_paise, 0))}</strong></div>
-      <div className="card"><span>Confirmed payments</span><strong>{formatInr(deals.reduce((sum, deal) => sum + deal.paid_paise, 0))}</strong></div>
+      <Link className="card metric-link" href="/payments/transactions"><span>Confirmed payments</span><strong>{formatInr(deals.reduce((sum, deal) => sum + deal.paid_paise, 0))}</strong></Link>
     </div>
     <section className="workspace-section">
       <div className="section-heading"><h2>Recent sponsorships</h2>{deals.length > 0 && <Link className="text-link" href="/sponsorships">View all</Link>}</div>

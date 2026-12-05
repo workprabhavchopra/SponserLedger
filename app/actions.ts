@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { beginDemoSignup, clearDemoSession, completeRegistration, currentProfile, requireAccount, requireProfile,
   supabase, useDemoRole, uuidPattern } from '../lib/auth';
 import { demoMode } from '../lib/config';
+import { query } from '../lib/db';
 import { createCampaign, decideDeal, LedgerError, proposeDeal, updateMilestone } from '../lib/ledger';
 import { MAX_PAISE, MIN_PAISE, parseInrToPaise } from '../lib/milestones';
 import { startCheckout } from '../lib/payments';
@@ -115,7 +116,7 @@ export async function submitOnboarding(form: FormData) {
       throw new LedgerError('Choose an organization type and a platform role.');
     const result = await completeRegistration(profile, name, type, role);
     if (result.registration_method === 'stripe' && !result.stripe_account_id && !result.demo_stripe_connected)
-      destination = '/account?setup=stripe';
+      destination = '/payments/stripe?setup=1';
   } catch (error) { fail('/onboarding', error); }
   redirect(destination);
 }
@@ -125,9 +126,22 @@ export async function linkStripe() {
   let destination: string | null;
   try {
     destination = await beginStripeConnection(profile);
-  } catch (error) { fail('/account', error); }
+  } catch (error) { fail('/payments/stripe', error); }
   if (destination) redirect(destination);
-  withMessage('/account', 'notice', 'A sample Stripe sandbox account is connected in this demo.');
+  withMessage('/payments/stripe', 'notice', 'Sample Stripe account connected.');
+}
+
+export async function saveAccountSettings(form: FormData) {
+  const profile = await requireProfile();
+  try {
+    const name = required(form, 'name', 'Full name', 80);
+    const organizationName = required(form, 'organizationName', 'Organization name', 100);
+    const type = organizationTypes.find(item => item.value === field(form, 'organizationType'))?.value;
+    if (!type) throw new LedgerError('Choose an organization type.');
+    await query(`update sponsor_ledger.profiles set name = $2, organization_name = $3, organization_type = $4
+      where id = $1`, [profile.id, name, organizationName, type]);
+  } catch (error) { fail('/account', error); }
+  withMessage('/account', 'notice', 'Account settings saved.');
 }
 
 export async function publishCampaign(_: { error: string }, form: FormData): Promise<{ error: string }> {

@@ -22,4 +22,10 @@ export type Milestone = {
   status: MilestoneStatus; evidence_url: string | null; evidence_note: string | null;
   review_note: string | null; checkout_session: string | null; checkout_attempt: number;
 };
+export type PaymentMilestone = Pick<Milestone, 'id' | 'deal_id' | 'title' | 'amount_paise' | 'status'> & {
+  campaign: string;
+  counterparty: string;
+  paid_at: string | Date | null;
+  stripe_checkout: boolean;
+};
 export type Activity = { id: string; label: string; actor: string; created_at: string | Date };

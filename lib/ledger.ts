@@ -1,7 +1,7 @@
 import 'server-only';
 import { query, transaction, type Query } from './db';
 import { splitMilestones } from './milestones';
-import type { Activity, Campaign, Deal, Milestone, Profile } from './models';
+import type { Activity, Campaign, Deal, Milestone, PaymentMilestone, Profile } from './models';
 
 export class LedgerError extends Error {}
 
@@ -27,6 +27,22 @@ export function marketplace(profile: Profile, term: string, campaignId: string |
 export function workspaceDeals(profile: Profile) {
   return query<Deal>(`${dealSelect} where d.sponsor_id = $1 or c.organizer_id = $1
     order by d.created_at desc, d.id`, [profile.id]);
+}
+
+export function paymentMilestones(profile: Profile, paidOnly = false) {
+  return query<PaymentMilestone>(`select m.id, m.deal_id, m.title, m.amount_paise, m.status,
+      m.paid_at, m.checkout_session is not null as stripe_checkout, c.title as campaign,
+      case when d.sponsor_id = $1 then coalesce(o.organization_name, o.name)
+        else coalesce(s.organization_name, s.name) end as counterparty
+    from sponsor_ledger.milestones m
+    join sponsor_ledger.deals d on d.id = m.deal_id
+    join sponsor_ledger.campaigns c on c.id = d.campaign_id
+    join sponsor_ledger.profiles o on o.id = c.organizer_id
+    join sponsor_ledger.profiles s on s.id = d.sponsor_id
+    where (d.sponsor_id = $1 or c.organizer_id = $1)
+      and d.status in ('active', 'complete')
+      and (${paidOnly ? "m.status = 'paid'" : 'true'})
+    order by m.paid_at desc nulls first, d.created_at desc, d.id, m.position`, [profile.id]);
 }
 
 export function organizerCampaigns(profile: Profile) {
